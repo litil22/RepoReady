@@ -1,37 +1,32 @@
-RepoReady
+# RepoReady
 
-RepoReady is a beginner-friendly Python tool that checks open-source repositories for essential project files.
+A dependency-free Python CLI that checks whether a local repository contains common open-source project files.
 
-Features
+## Quick start
 
-- Checks for README.md
-- Checks for a LICENSE file
-- Checks for CONTRIBUTING.md
-- Checks for CODE_OF_CONDUCT.md
-- Checks for a tests directory
-- Suggests improvements when files are missing
+Requires Python 3.9 or newer. Clone this repository and run:
 
-Requirements
-
-- Python 3.9 or newer
-- No third-party dependencies
-
-Usage
-
-Run the following command from the project directory:
-
+```sh
 python repoready.py .
+python repoready.py /path/to/project --json --strict
+```
 
-Tests
+Checks README.md, LICENSE, CONTRIBUTING.md, CODE_OF_CONDUCT.md and a tests directory. The check verifies presence and type, not quality or legal compliance. No network requests, accounts, credentials or API tokens are needed.
 
-Run the automated tests with:
+## Exit codes
 
-python -m unittest discover -s tests
+- 0: report completed (or all checks passed with --strict)
+- 1: missing checks when --strict is enabled
+- 2: invalid command line or directory
 
-Contributing
+## Development
 
-Contributions, bug reports, and suggestions are welcome. Please read CONTRIBUTING.md before submitting changes.
+```sh
+python -m unittest discover -s tests -v
+```
 
-License
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance.
 
-This project is licensed under the MIT License.
+## License
+
+MIT. See [LICENSE](LICENSE).
