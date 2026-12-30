@@ -4,7 +4,7 @@ A dependency-free Python CLI that checks whether a local repository contains com
 
 ## Quick start
 
-Requires Python 3.9 or newer. Clone this repository and run:
+Use Python 3.11 or newer (CI matrix: 3.11 and 3.13). Clone this repository and run:
 
 ```sh
 python repoready.py .
