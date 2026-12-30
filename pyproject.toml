@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repoready-cli"
+version = "0.2.0"
+description = "Read-only repository readiness checks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+repoready = "repoready:main"
+
+[tool.setuptools]
+py-modules = ["repoready"]
