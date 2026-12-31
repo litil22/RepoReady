@@ -32,7 +32,11 @@ Legacy `--json` and `--strict` remain available for the original five-file check
 JSON output has schema version 1, tool version, counts and machine-readable findings. Paths reported are relative, not absolute. An omitted manifest is not treated as failure because a repository can contain documentation or a dependency-free script.
 
 ### Scope and limitations
-RepoReady checks presence, not the quality or correctness of a file. It does not execute CI, prove tests pass, inspect vulnerabilities, or certify compliance. Test and workflow discovery is intentionally shallow. An existing file or CI config is not a guarantee of software quality.
+RepoReady checks presence, not the quality or correctness of a file. It does not execute CI, prove tests pass, inspect vulnerabilities, or certify compliance.
+
+Test and workflow discovery is intentionally shallow. Python files must match `test*.py` (unittest) or `*_test.py` (pytest), and Go files must match `*_test.go`; these rules avoid treating setup or helper modules alone as test evidence. Python test filenames are checked at the repository root and directly inside `test/` and `tests/`; Go tests are checked in those directories and next to a root `go.mod`. JavaScript/TypeScript and Rust retain their existing directory-based heuristics. Custom names, nested suites, and test contents are not inspected. The legacy five-check checklist still tests for the presence of a `tests/` directory, not individual test filenames.
+
+An existing file or CI config is not a guarantee of software quality.
 
 ## Development
 ```sh

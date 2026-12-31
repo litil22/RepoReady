@@ -53,6 +53,18 @@ def _directory_files(root: Path, name: str, suffixes: tuple[str, ...]) -> list[s
         return []
 
 
+def _matches_test_filename(name: str) -> bool:
+    """Filter conventional Python and Go test files, not setup/helper modules."""
+    path = Path(name)
+    if path.suffix == ".py":
+        # unittest defaults to test*.py; pytest also recognizes *_test.py.
+        return path.stem.startswith("test") or path.stem.endswith("_test")
+    if path.suffix == ".go":
+        return path.stem.endswith("_test")
+    # Preserve existing JavaScript/TypeScript and Rust directory conventions.
+    return True
+
+
 def audit(root: Path) -> list[Finding]:
     root = root.expanduser().resolve()
     if not root.is_dir():
@@ -89,6 +101,9 @@ def audit(root: Path) -> list[Finding]:
     tests = _directory_files(root, "tests", (".py", ".js", ".ts", ".go", ".rs"))
     tests += _directory_files(root, "test", (".py", ".js", ".ts", ".go", ".rs"))
     tests += _directory_files(root, "__tests__", (".js", ".ts"))
+    # Python commonly keeps tests beside implementation files, too.
+    tests += _directory_files(root, ".", (".py",))
+    tests = [name for name in tests if _matches_test_filename(name)]
     # Go commonly keeps tests beside implementation files.
     if go_manifest:
         try:

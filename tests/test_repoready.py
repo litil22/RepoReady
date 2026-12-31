@@ -52,6 +52,49 @@ class RepoReadyTests(unittest.TestCase):
         (self.root / "tests").mkdir()
         self.assertEqual(self.checks()["tests"].status, "missing")
 
+    def test_python_helpers_do_not_satisfy_warning_gate(self):
+        for name in ("README.md", "LICENSE", "CONTRIBUTING.md", ".github/workflows/test.yml",
+                     "tests/__init__.py", "tests/conftest.py", "test/helpers.py"):
+            self.create(name)
+        result = self.run_cli("--format", "json", "--fail-on", "warning")
+        finding = next(x for x in json.loads(result.stdout)["findings"] if x["id"] == "tests")
+        self.assertEqual(finding["status"], "missing")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.run_cli("--fail-on", "error").returncode, 0)
+        self.create("tests/test_app.py")
+        self.assertEqual(self.checks()["tests"].evidence, "tests/test_app.py")
+        self.assertEqual(self.run_cli("--fail-on", "warning").returncode, 0)
+
+    def test_python_test_names_in_common_locations(self):
+        for name in ("test_root.py", "root_test.py", "test/test_example.py", "tests/example_test.py",
+                     "tests/testwidget.py"):
+            self.create(name)
+        self.assertEqual(self.checks()["tests"].evidence,
+                         "root_test.py, test/test_example.py, test_root.py, tests/example_test.py, tests/testwidget.py")
+
+    def test_python_root_symlinks_do_not_count(self):
+        with tempfile.TemporaryDirectory() as outside:
+            external = Path(outside) / "test_external.py"
+            external.write_text("external")
+            try:
+                (self.root / "test_symlink.py").symlink_to(external)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks unavailable")
+            self.assertEqual(self.checks()["tests"].status, "missing")
+
+    def test_go_helpers_are_not_tests(self):
+        self.create("go.mod")
+        self.create("tests/helpers.go")
+        self.assertEqual(self.checks()["tests"].status, "missing")
+        self.create("tests/helper_test.go")
+        self.assertEqual(self.checks()["tests"].evidence, "tests/helper_test.go")
+
+    def test_existing_javascript_and_rust_test_discovery(self):
+        self.create("__tests__/app.js")
+        self.create("__tests__/app.ts")
+        self.create("test/integration.rs")
+        self.assertEqual(self.checks()["tests"].evidence, "__tests__/app.js, __tests__/app.ts, test/integration.rs")
+
     def test_node_lockfile(self):
         self.create("package.json", "{}")
         self.assertEqual(self.checks()["node-lockfile"].status, "missing")
